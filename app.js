@@ -35,12 +35,49 @@ function setTemplate(t){
 
 // --- REAL AI SCRIPT with Groq - KEPT YOUR CODE ---
 async function generateScript(){
-  let API_KEY = localStorage.getItem('groq_key');
-  if(!API_KEY){
-    API_KEY = prompt("Paste your Groq API Key:");
-    if(!API_KEY){ document.getElementById('status').innerText = "Groq API key is required."; return; }
-    localStorage.setItem('groq_key', API_KEY);
+  async function generateScript(promptText, category) {
+  let btn = document.getElementById('genScriptBtn');
+  let loading = document.getElementById('genScriptLoading');
+  let display = document.getElementById('scriptDisplay');
+  let output = document.getElementById('scriptOutput');
+  if (btn) btn.disabled = true;
+  if (loading) loading.classList.remove('hidden');
+  try {
+    let systemPrompt = "You are BAVE CECIL STUDIO AI...";
+    let userPrompt = promptText || ("Write a short original script for category: " + category);
+    let model = "llama-3.3-70b-versatile";
+    let response = await fetch("https://winter-sun-4936.bashircecil.workers.dev", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: model,
+        messages: [
+          { role: "system", content: systemPrompt },
+          { role: "user", content: userPrompt }
+        ],
+        max_tokens: 1000,
+        temperature: 0.7
+      })
+    });
+    if (!response.ok) throw new Error("Proxy error: " + response.status);
+    let data = await response.json();
+    let text = data.choices[0].message.content;
+    let title = (text.match(/(?:^|\n)#+\s*(.+)/) || [])[1] || (text.split('\n')[0] || 'Untitled').replace(/[#*]/g, '').trim();
+    currentScript = { title: title, text: text, category: category, prompt: promptText, createdAt: new Date().toISOString() };
+    if (display) display.classList.remove('hidden');
+    if (output) output.textContent = text;
+    let scriptTitleEl = document.getElementById('scriptTitle');
+    if (scriptTitleEl) scriptTitleEl.textContent = title;
+    if (typeof showToast === 'function') showToast("Script generated!", "success");
+  } catch (err) {
+    console.error(err);
+    if (typeof showToast === 'function') showToast("Failed: " + err.message, "error");
+    if (output) output.textContent = "Failed to generate script. Try again.";
+  } finally {
+    if (btn) btn.disabled = false;
+    if (loading) loading.classList.add('hidden');
   }
+}
   let topic = document.getElementById('topicInput').value;
   let style = currentTemplate;
   if(!topic) topic = "Faith and hope in Jesus";
