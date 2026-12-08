@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Bave Cecil Studio - Pro Creator Studio</title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:,[STRIPPED]
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  *{ box-sizing:border-box; font-family:'Segoe UI', Arial, sans-serif; }
+  body{ background:#0a0a0a; color:white; margin:0; padding:0; }
+  .topbar{ background:#111; padding:14px 20px; display:flex; justify-content:space-between; align-items:center; position:sticky; top:0; z-index:99; border-bottom:1px solid #222; }
+  .logo{ font-size:22px; font-weight:900; letter-spacing:0.5px; }
+  .logo span{ color:#FFD700; }
+  .logo small{ display:block; font-size:11px; color:#888; font-weight:400; letter-spacing:1px; }
+  .topbar button{ background:#FFD700; color:black; border:none; padding:9px 18px; border-radius:20px; font-weight:bold; cursor:pointer; }
+  .studio{ display:flex; gap:15px; padding:15px; max-width:1250px; margin:0 auto; align-items:flex-start; }
+  .left{ flex:1.4; min-width:0; }
+  .right{ flex:1; min-width:0; position:sticky; top:70px; }
+  .box{ background:#1a1a1a; border-radius:16px; padding:18px; margin-bottom:15px; border:1px solid #2a2a2a; }
+  .box h3{ margin:0 0 10px 0; font-size:17px; }
+  .box.gold{ border:2px solid #FFD700; background:linear-gradient(180deg,#1a1a1a,#201a00); }
+  .box p{ color:#aaa; font-size:13px; margin:6px 0; }
+  input, textarea, select{ width:100%; background:#222; color:white; border:1px solid #333; padding:12px; border-radius:10px; font-size:15px; margin:7px 0; }
+  textarea{ resize:vertical; }
+  input[type=file]{ padding:8px; }
+  .btn{ width:100%; padding:13px; border:none; border-radius:12px; font-size:15px; font-weight:bold; cursor:pointer; margin-top:8px; }
+  .btn-gold{ background:#FFD700; color:black; }
+  .btn-red{ background:#FF3B30; color:white; }
+  .btn-blue{ background:#007AFF; color:white; }
+  .btn-green{ background:#00C853; color:white; }
+  .btn-dark{ background:#333; color:white; }
+  .row{ display:flex; gap:8px; }
+  .row button{ flex:1; padding:10px; border-radius:10px; border:1px solid #333; background:#222; color:white; cursor:pointer; font-weight:600; }
+  .phone-preview{ width:100%; max-width:300px; height:520px; background:black; border-radius:25px; border:4px solid #333; margin:0 auto; overflow:hidden; position:relative; }
+  .phone-preview video, .phone-preview canvas{ width:100%; height:100%; object-fit:cover; position:absolute; top:0; left:0; }
+  #captionBox{ position:absolute; bottom:70px; left:10px; right:10px; text-align:center; font-weight:900; font-size:21px; color:#FFD700; text-shadow:2px 2px 0 black; line-height:1.3; pointer-events:none; z-index:5; }
+  #status, #ttvStatus, #postStatus{ color:#FFD700; font-weight:600; font-size:14px; }
+  #downloadLink, #ttvDownload, #thumbDownload{ display:none; background:#00C853; color:white; padding:12px; border-radius:10px; text-align:center; text-decoration:none; font-weight:bold; margin-top:10px; }
+  #imagePreview img{ width:70px; height:70px; object-fit:cover; border-radius:8px; }
+  @media(max-width:850px){ .studio{ flex-direction:column; } .right{ position:static; width:100%; } .phone-preview{ height:480px; } }
+    .cap-highlight{ color:#FFD700 !important; background:rgba(0,0,0,0.7); padding:2px 8px; border-radius:8px; }
+  #beatStatus{ animation: pulse 1s infinite; }
+  @keyframes pulse{ 0%{opacity:1} 50%{opacity:0.5} 100%{opacity:1} }
+    .sticker-pulse{ animation: pulse 0.8s infinite; }
+  @keyframes popIn{ 0%{transform:scale(0.5);opacity:0} 100%{transform:scale(1);opacity:1} }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo">BAVE <span>CECIL</span> 🎬 STUDIO <small>FAST • NO FFMPEG • TEXT → SCRIPT → VOICE → VIDEO → POST</small></div>
+  <button onclick="window.location.reload()">🔄 Refresh</button>
+</div>
+
+<div class="studio">
+  <div class="left">
+
+    <div class="box gold">
+            <div style="background:#FFD700; color:black; padding:12px; border-radius:12px; margin-bottom:10px;">
+        <b>🤖 PROMPT TO VIDEO - NEW</b><br>
+        <span style="font-size:12px;">Just write what you want, click 1 button.</span>
+      </div>
+      <input type="text" id="promptInput" placeholder="Ex: God is faithful when I feel alone, make a 30 sec gospel video" style="border:2px solid #FFD700;">
+      <button class="btn btn-gold" onclick="autoGenerateFromPrompt()" style="font-size:16px;">🤖 GENERATE VIDEO FROM PROMPT</button>
+      <p id="autoStatus" style="color:#FFD700; font-size:13px;">Type a prompt above 👆</p>
+      <h3>🎬 PHASE 4 PRO: TEXT TO VIDEO (FAST)</h3>
+      <textarea id="textToVideoInput" rows="4">God is faithful. He never leaves us. His grace is enough. Share this to bless someone.</textarea>
+      <label style="font-size:13px;color:#aaa;">Voice:</label>
+      <select id="ttvVoice">
+        <option value="Brian">Brian - Male (Deep)</option>
+        <option value="Amy">Amy - Female</option>
+        <option value="Joey">Joey - Male (Young)</option>
+      </select>
+            <label style="font-size:13px;color:#aaa;">9. Voice Changer:</label>
+      <select id="voicePitch">
+        <option value="1">Normal Voice</option>
+        <option value="0.7">Deep Voice (0.7x)</option>
+        <option value="1.4">Chipmunk (1.4x)</option>
+        <option value="0.9">Robot / Slow (0.9x)</option>
+      </select>
+      <button class="btn btn-gold" onclick="textToVideo()">✨ TEXT → VIDEO (5 sec - No FFmpeg)</button>
+      <p id="ttvStatus">Ready</p>
+      <video id="ttvPreview" controls style="display:none; width:100%; border-radius:12px;"></video>
+      <a id="ttvDownload">Download Video</a>
+    </div>
+
+    <div class="box">
+      <h3>1️⃣ TOPIC + AI SCRIPT</h3>
+      <input type="text" id="topicInput" placeholder="Ex: God Is Faithful" value="God Is Faithful">
+      <select id="styleSelect">
+        <option value="gospel">Gospel / Worship</option>
+        <option value="praise">Praise / Celebration</option>
+        <option value="testimony">Testimony / Story</option>
+        <option value="prayer">Prayer</option>
+      </select>
+      <button class="btn btn-gold" onclick="autoCreateAll()">✨ AUTO CREATE EVERYTHING</button>
+      <p>This one button does Script + Voice</p>
+      <textarea id="scriptOutput" rows="7" placeholder="Your AI script will appear here..."></textarea>
+      <div class="row">
+        <button onclick="generateScript()">Regenerate Script</button>
+        <button onclick="speakScript()">🔊 Play Voice</button>
+        <button onclick="stopSpeak()">⏹️ Stop</button>
+      </div>
+    </div>
+
+    <div class="box">
+      <h3>3️⃣ IMAGES / VIDEOS (For Auto Edit)</h3>
+      <p>Upload 3-5 photos. Studio will turn them into slideshow video.</p>
+      <input type="file" id="imagesInput" accept="image/*" multiple>
+      <div id="imagePreview" style="display:flex; gap:5px; flex-wrap:wrap;"></div>
+      <p>Optional: Upload Background Music / Song</p>
+      <input type="file" id="audioInput" accept="audio/*">
+      <p>Optional: Upload One Video Clip</p>
+      <input type="file" id="videoInput" accept="video/*">
+    </div>
+
+    <div class="box">
+      <h3>4️⃣ SETTINGS</h3>
+      <p>Format:</p>
+      <div class="row">
+        <button onclick="setFormat('9:16')">TikTok 9:16</button>
+        <button onclick="setFormat('16:9')">YouTube 16:9</button>
+      </div>
+      <p>Template:</p>
+      <div class="row">
+        <button onclick="setTemplate('gospel')">🟡 Gold</button>
+        <button onclick="setTemplate('praise')">🔴 Red</button>
+        <button onclick="setTemplate('lyrics')">⚪ White</button>
+      </div>
+      <br>
+      Video Length Per Image (seconds): <input type="number" id="slideDuration" value="4">
+      <p>Auto Captions:</p>
+      <div class="row">
+        <button onclick="startCaptions()">🎤 Start</button>
+        <button onclick="stopCaptions()">Stop</button>
+      </div>
+            <p>Caption Style:</p>
+      <div class="row">
+        <button onclick="setCaptionStyle('normal')">Normal</button>
+        <button onclick="setCaptionStyle('highlight')">Highlight ⭐</button>
+        <button onclick="setCaptionStyle('big')">Big</button>
+      </div>
+            <p>Text Animation:</p>
+      <select id="textAnimSelect">
+        <option value="pop">Pop In</option>
+        <option value="type">Typewriter</option>
+        <option value="bounce">Bounce</option>
+        <option value="none">None</option>
+      </select>
+      <p>Sticker:</p>
+      <select id="stickerSelect">
+        <option value="follow">🔔 FOLLOW Button</option>
+        <option value="amen">🙏 AMEN</option>
+        <option value="fire">🔥 FIRE</option>
+        <option value="heart">❤️ HEART</option>
+      </select>
+    </div>
+
+    <div class="box">
+      <h3>5️⃣ EXPORT & THUMBNAIL</h3>
+      <!-- FIXED: Added onclick, removed FFmpeg dependency -->
+      <button id="exportBtn" class="btn btn-gold" onclick="exportFastVideo()">🎬 EXPORT VIDEO - FAST (No FFmpeg)</button>
+      <button class="btn btn-blue" onclick="downloadAll()">📦 DOWNLOAD ALL - Video + Thumbnail + Script</button>
+      <p id="status">Ready...</p>
+      <a id="downloadLink">Download Video</a>
+      <hr style="border:1px solid #333; margin:15px 0;">
+      <p>Thumbnail Text:</p>
+      <input id="thumbText" placeholder="Thumbnail Text: GOD IS FAITHFUL 🙏" value="GOD IS FAITHFUL 🙏">
+      <button class="btn btn-dark" onclick="makeThumbnail()">🖼️ Make Thumbnail</button>
+      <canvas id="thumbCanvas" width="1280" height="720" style="display:none"></canvas>
+      <img id="thumbPreview" style="width:100%; display:none; border-radius:12px; margin-top:10px;">
+      <a id="thumbDownload">Download Thumbnail</a>
+    </div>
+
+    <div class="box">
+  
+<hr style="border:1px solid #333; margin:12px 0;">
+<h3>✨ PRO FEATURES</h3>
+<label style="font-size:13px;"><input type="checkbox" id="fadeOn" checked style="width:auto;"> Fade Transitions</label><br>
+<label style="font-size:13px;"><input type="checkbox" id="endScreenOn" checked style="width:auto;"> End Screen - FOLLOW / SHARE</label><br>
+<label style="font-size:13px;"><input type="checkbox" id="emojiOn" checked style="width:auto;"> Emoji Pop-ups 🙏🔥</label><br><br>
+
+<button class="btn btn-dark" onclick="saveDraft()">💾 SAVE DRAFT</button>
+<button class="btn btn-dark" onclick="loadDraft()">📂 LOAD DRAFT</button>
+<button class="btn btn-gold" onclick="viralPack()">🚀 VIRAL PACK - Copy Everything</button>
+<div id="draftStatus" style="font-size:12px;color:#FFD700;margin-top:6px;"></div>
+<label style="font-size:13px;"><input type="checkbox" id="watermarkOn" checked style="width:auto;"> Show Watermark "BAVE CECIL" on video</label><br>
+<label style="font-size:13px;"><input type="checkbox" id="introOn" checked style="width:auto;"> Show 2-sec Intro Screen</label><br>
+<label style="font-size:13px;"><input type="checkbox" id="kenBurnsOn" checked style="width:auto;"> Ken Burns Zoom Effect (CapCut style)</label><br><br>
+Music Volume: <input type="range" id="musicVolume" min="0" max="100" value="20" oninput="document.getElementById('volLabel').innerText=this.value+'%'">
+<span id="volLabel">20%</span>
+      <br><br>
+      Voice Volume: <input type="range" id="voiceVolume" min="0" max="100" value="80" oninput="document.getElementById('voiceVolLabel').innerText=this.value+'%'">
+      <span id="voiceVolLabel">80%</span>
+<br><br>
+<button class="btn btn-dark" onclick="generateHooks()">🔥 GENERATE VIRAL HOOKS</button>
+<div id="hooksBox" style="background:#222; padding:10px; border-radius:10px; font-size:13px; margin-top:8px; display:none;"></div>
+ </div>
+     <div class="box gold">
+      <h3>🎬 CAPCUT PRO - NEW</h3>
+      <label style="font-size:13px;"><input type="checkbox" id="audioInVideoOn" checked style="width:auto;"> Audio Inside Video (Voice + Music in file)</label><br>
+      <label style="font-size:13px;"><input type="checkbox" id="beatSyncOn" checked style="width:auto;"> Beat Sync - Photo changes on beat</label><br>
+      <label style="font-size:13px;"><input type="checkbox" id="highlightOn" checked style="width:auto;"> Highlight Current Word (Yellow)</label><br>
+      <label style="font-size:13px;"><input type="checkbox" id="autoCutOn" checked style="width:auto;"> Auto-Cut Silence</label><br><br>
+      <p>Transition:</p>
+      <select id="transitionSelect">
+        <option value="fade">Fade (Smooth)</option>
+        <option value="slide">Slide Left</option>
+        <option value="zoom">Zoom In</option>
+        <option value="glitch">Glitch</option>
+        <option value="spin">Spin</option>
+      </select>
+      <p>Filter:</p>
+      <select id="filterSelect">
+        <option value="none">None - Normal</option>
+        <option value="bright">Bright + Clean</option>
+        <option value="vintage">Vintage / Warm</option>
+        <option value="cool">Cool / Blue</option>
+        <option value="bw">Black & White</option>
+        <option value="blur">Blur Background</option>
+      </select>
+      <p>Speed:</p>
+      <select id="speedSelect">
+        <option value="1">1x Normal</option>
+        <option value="0.5">0.5x Slow Motion</option>
+        <option value="1.5">1.5x Fast</option>
+        <option value="2">2x Very Fast</option>
+      </select>
+      <p id="beatStatus" style="color:#FFD700;font-size:12px;">Beat Sync: Waiting for music...</p>
+            <hr>
+      <h3>🎬 CAPCUT PRO 2 - 1 to 12</h3>
+      <label style="font-size:13px;"><input type="checkbox" id="textAnimOn" checked style="width:auto;"> 1. Text Animations (Pop / Type)</label><br>
+      <label style="font-size:13px;"><input type="checkbox" id="fadeMusicOn" checked style="width:auto;"> 2. Music Fade In/Out + Ducking</label><br>
+      <label style="font-size:13px;"><input type="checkbox" id="shakeOn" checked style="width:auto;"> 3. Shake / Punch on Beat</label><br>
+      <label style="font-size:13px;"><input type="checkbox" id="stickerOn" checked style="width:auto;"> 5. Animated Stickers</label><br>
+      <label style="font-size:13px;"><input type="checkbox" id="karaokeOn" checked style="width:auto;"> 6. Karaoke Captions (Real Timing)</label><br>
+      <label style="font-size:13px;"><input type="checkbox" id="bgBlurOn" checked style="width:auto;"> 7. Auto Background Blur (No Head Cut)</label><br>
+      <label style="font-size:13px;"><input type="checkbox" id="chromaOn" style="width:auto;"> 8. Green Screen (Chroma Key)</label><br>
+      <label style="font-size:13px;"><input type="checkbox" id="faceFocusOn" checked style="width:auto;"> 11. Auto Reframe - Keep Face Center</label><br>
+      <label style="font-size:13px;"><input type="checkbox" id="progressBarOn" checked style="width:auto;"> 12. Progress Bar + Countdown</label><br><br>
+      <p>4. Layout:</p>
+      <select id="layoutSelect">
+        <option value="single">Single Photo (Normal)</option>
+        <option value="split">Split Screen - 2 Photos</option>
+        <option value="pip">Picture-in-Picture</option>
+      </select>
+      <p>10. Template Preset (One Click):</p>
+      <select id="presetSelect" onchange="applyPreset(this.value)">
+        <option value="none">None - My Settings</option>
+        <option value="praise">🔴 Praise - Fast + Shake + Red</option>
+        <option value="prayer">🙏 Prayer - Slow + Blur + Soft</option>
+        <option value="testimony">📖 Testimony - Split + Karaoke</option>
+        <option value="viral">🔥 Viral - Glitch + Shake + Big Text</option>
+        <option value="worship">✨ Worship - Vintage + Slow Zoom</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="right">
+    <div class="box">
+      <h3>👀 PREVIEW - Like CapCut</h3>
+      <div class="phone-preview">
+        <canvas id="studioCanvas" width="720" height="1280"></canvas>
+        <video id="preview" controls style="display:none;"></video>
+        <div id="captionBox">BAVE CECIL GOSPEL</div>
+      </div>
+      <p style="text-align:center;">Your video will show in phone shape</p>
+    </div>
+
+    <div class="box gold">
+      <h3>🚀 AUTO POST CENTER</h3>
+      <p id="postStatus">Your video ready? Type title & post.</p>
+      <input id="postTitle" placeholder="Video Title: God Is Faithful 🙏">
+      <input id="postDesc" placeholder="Description + Hashtags: #gospel #kenya #bavececil">
+      <button class="btn btn-dark" onclick="postToTikTok()">🎵 POST TO TIKTOK</button>
+      <button class="btn btn-red" onclick="postToYouTube()">▶️ POST TO YOUTUBE SHORTS</button>
+      <button class="btn btn-green" onclick="postToWhatsApp()">💬 SEND TO WHATSAPP STATUS</button>
+      <button class="btn btn-blue" onclick="copyForPosting()">📋 COPY TITLE + HASHTAGS</button>
+      <p>Tip: Make video first, then click Post. Title is auto-copied.</p>
+    </div>
+  </div>
+</div>
+
+<!-- FIXED: REMOVED FFmpeg script - this was causing forever loading -->
+<!-- OLD LINE DELETED: <script src="https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg..."> -->
+<script src="app.js"></script>
+</body>
+</html>
