@@ -33,88 +33,42 @@ function setTemplate(t){
   if(t==='lyrics'){ cap.style.color='white'; cap.style.background='#111'; }
 }
 
-// --- REAL AI SCRIPT with Groq - KEPT YOUR CODE ---
+let currentScript = null;
+
+// --- REAL AI SCRIPT with Groq via Proxy - NO KEY NEEDED ---
 async function generateScript(){
-  async function generateScript(promptText, category) {
-  let btn = document.getElementById('genScriptBtn');
-  let loading = document.getElementById('genScriptLoading');
-  let display = document.getElementById('scriptDisplay');
-  let output = document.getElementById('scriptOutput');
-  if (btn) btn.disabled = true;
-  if (loading) loading.classList.remove('hidden');
-  try {
-    let systemPrompt = "You are BAVE CECIL STUDIO AI...";
-    let userPrompt = promptText || ("Write a short original script for category: " + category);
-    let model = "llama-3.3-70b-versatile";
-    let response = await fetch("https://winter-sun-4936.bashircecil.workers.dev", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        model: model,
-        messages: [
-          { role: "system", content: systemPrompt },
-          { role: "user", content: userPrompt }
-        ],
-        max_tokens: 1000,
-        temperature: 0.7
-      })
-    });
-    if (!response.ok) throw new Error("Proxy error: " + response.status);
-    let data = await response.json();
-    let text = data.choices[0].message.content;
-    let title = (text.match(/(?:^|\n)#+\s*(.+)/) || [])[1] || (text.split('\n')[0] || 'Untitled').replace(/[#*]/g, '').trim();
-    currentScript = { title: title, text: text, category: category, prompt: promptText, createdAt: new Date().toISOString() };
-    if (display) display.classList.remove('hidden');
-    if (output) output.textContent = text;
-    let scriptTitleEl = document.getElementById('scriptTitle');
-    if (scriptTitleEl) scriptTitleEl.textContent = title;
-    if (typeof showToast === 'function') showToast("Script generated!", "success");
-  } catch (err) {
-    console.error(err);
-    if (typeof showToast === 'function') showToast("Failed: " + err.message, "error");
-    if (output) output.textContent = "Failed to generate script. Try again.";
-  } finally {
-    if (btn) btn.disabled = false;
-    if (loading) loading.classList.add('hidden');
-  }
-}
   let topic = document.getElementById('topicInput').value;
   let style = currentTemplate;
   if(!topic) topic = "Faith and hope in Jesus";
   document.getElementById('status').innerText = "AI is thinking...";
   try {
-    let modelsToTry = ["openai/gpt-oss-20b", "openai/gpt-oss-120b", "llama-3.3-70b-versatile"];
+    let response = await fetch("https://winter-sun-4936.bashircecil.workers.dev", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "llama-3.3-70b-versatile",
+        messages: [
+          { role: "system", content: "You are a Kenyan gospel creator for Bave Cecil. Write simple powerful English." },
+          { role: "user", content: `Write a 1 minute gospel video script about: ${topic}. Style: ${style}. Include hook, 3 points, call to action.` }
+        ],
+        max_tokens: 1000, temperature: 0.7
+      })
+    });
+    let data = await response.json();
     let script = null;
-    for(let model of modelsToTry){
-      try{
-        let response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-          method: "POST",
-          headers: { "Authorization": "Bearer " + API_KEY, "Content-Type": "application/json" },
-          body: JSON.stringify({
-            model: model,
-            messages: [
-              { role: "system", content: "You are a Kenyan gospel creator for Bave Cecil. Write simple powerful English." },
-              { role: "user", content: `Write a 1 minute gospel video script about: ${topic}. Style: ${style}. Include hook, 3 points, call to action.` }
-            ],
-            max_tokens: 1000, temperature: 0.7
-          })
-        });
-        let data = await response.json();
-        if(data.choices && data.choices[0]){ script = data.choices[0].message.content; console.log("Worked with model: " + model); break; }
-      } catch(e){ continue; }
-    }
+    if(data.choices && data.choices[0]){ script = data.choices[0].message.content; }
     if(!script){
       document.getElementById('status').innerText = "AI failed, using backup template";
       script = `Welcome to Bave Cecil Gospel. Today we talk about ${topic}. God is faithful. Share this video. God bless you.`;
     }
     document.getElementById('scriptOutput').value = script;
+    currentScript = { title: topic, text: script, category: style, prompt: topic, createdAt: new Date().toISOString() };
     document.getElementById('status').innerText = "AI Script Done!";
-    // Auto-fill post
     let pt = document.getElementById('postTitle'); if(pt) pt.value = topic + " 🙏 | Bave Cecil";
     let pd = document.getElementById('postDesc'); if(pd) pd.value = script.slice(0,200) + "\n\n#gospel #kenya #bavececil #jesus #faith";
   } catch (error) {
     console.error(error);
-    document.getElementById('status').innerText = "AI Script failed. Please check your API key and connection.";
+    document.getElementById('status').innerText = "AI Script failed. Check connection.";
   }
 }
 
