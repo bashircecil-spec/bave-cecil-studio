@@ -1,7 +1,7 @@
 // ===== BAVE CECIL STUDIO - FIXED app.js - NO FFMPEG =====
 let images = [];
 let videoFile = null, audioFile = null;
-let currentFormat = '9:16', currentTemplate = 'gospel';
+let currentFormat = '9:16', currentTemplate = 'general';
 let recognition = null;
 let finalScript = "";
 
@@ -33,13 +33,11 @@ function setTemplate(t){
   if(t==='lyrics'){ cap.style.color='white'; cap.style.background='#111'; }
 }
 
-let currentScript = null;
-
-// --- REAL AI SCRIPT with Groq via Proxy - NO KEY NEEDED ---
+// --- REAL AI SCRIPT with Groq - KEPT YOUR CODE ---
 async function generateScript(){
   let topic = document.getElementById('topicInput').value;
-  let style = currentTemplate;
-  if(!topic) topic = "Faith and hope in Jesus";
+  let style = document.getElementById('styleSelect')?.value || 'general';
+  if(!topic) topic = "Funny school life";
   document.getElementById('status').innerText = "AI is thinking...";
   try {
     let response = await fetch("https://winter-sun-4936.bashircecil.workers.dev", {
@@ -48,8 +46,8 @@ async function generateScript(){
       body: JSON.stringify({
         model: "llama-3.3-70b-versatile",
         messages: [
-          { role: "system", content: "You are a Kenyan gospel creator for Bave Cecil. Write simple powerful English." },
-          { role: "user", content: `Write a 1 minute gospel video script about: ${topic}. Style: ${style}. Include hook, 3 points, call to action.` }
+          { role: "system", content: "You are WorksByCecil Studio AI. Write simple powerful English video scripts for ANY topic - comedy, motivation, love, education, gospel, news. Match the style the user picked." },
+          { role: "user", content: `Write a 1 minute video script about: ${topic}. Style: ${style}. Include hook, 3 points, call to action.` }
         ],
         max_tokens: 1000, temperature: 0.7
       })
@@ -59,13 +57,12 @@ async function generateScript(){
     if(data.choices && data.choices[0]){ script = data.choices[0].message.content; }
     if(!script){
       document.getElementById('status').innerText = "AI failed, using backup template";
-      script = `Welcome to Bave Cecil Gospel. Today we talk about ${topic}. God is faithful. Share this video. God bless you.`;
+      script = `Welcome to WorksByCecil. Today we talk about ${topic}. Stay tuned, share this video.`;
     }
     document.getElementById('scriptOutput').value = script;
-    currentScript = { title: topic, text: script, category: style, prompt: topic, createdAt: new Date().toISOString() };
     document.getElementById('status').innerText = "AI Script Done!";
-    let pt = document.getElementById('postTitle'); if(pt) pt.value = topic + " 🙏 | Bave Cecil";
-    let pd = document.getElementById('postDesc'); if(pd) pd.value = script.slice(0,200) + "\n\n#gospel #kenya #bavececil #jesus #faith";
+    let pt = document.getElementById('postTitle'); if(pt) pt.value = topic + " | WorksByCecil";
+    let pd = document.getElementById('postDesc'); if(pd) pd.value = script.slice(0,200) + "\n\n#bavececil #kenya #viral";
   } catch (error) {
     console.error(error);
     document.getElementById('status').innerText = "AI Script failed. Check connection.";
@@ -87,7 +84,7 @@ function speakScript(){
   if(m) u.voice = m;
   window.speechSynthesis.speak(u);
 }
-function stopSpeak(){ window.speechSynthesis.cancel(); document.getElementById('captionBox').innerText = "BAVE CECIL GOSPEL"; }
+function stopSpeak(){ window.speechSynthesis.cancel(); document.getElementById('captionBox').innerText = "WorksByCecil"; }
 
 // --- AI VOICE - FIXED: Use browser voice, StreamElements is dead ---
 async function speakScriptAI(){ speakScript(); }
@@ -97,7 +94,7 @@ function startCaptions(){
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if(!SR){ 
     // Fallback: animate script words if no mic
-    let text = document.getElementById('scriptOutput').value || "God Is Faithful";
+    let text = document.getElementById('scriptOutput').value || "Funny school life";
     let words = text.split(' '); let i=0;
     recognition = setInterval(()=>{ document.getElementById('captionBox').innerText = words.slice(i,i+4).join(' '); i+=3; if(i>=words.length) i=0; }, 800);
     return; 
@@ -109,7 +106,7 @@ function startCaptions(){
   };
   recognition.start();
 }
-function stopCaptions(){ if(recognition){ try{ recognition.stop(); }catch(e){} try{ clearInterval(recognition); }catch(e){} } document.getElementById('captionBox').innerText = "BAVE CECIL GOSPEL"; }
+function stopCaptions(){ if(recognition){ try{ recognition.stop(); }catch(e){} try{ clearInterval(recognition); }catch(e){} } document.getElementById('captionBox').innerText = "WorksByCecil"; }
 
 // --- ONE CLICK AUTO CREATE ---
 async function autoCreateAll(){
@@ -122,7 +119,7 @@ async function autoCreateAll(){
 function makeThumbnail(){
   let canvas = document.getElementById('thumbCanvas');
   let ctx = canvas.getContext('2d');
-  let text = document.getElementById('thumbText')?.value || document.getElementById('topicInput').value || "GOD IS FAITHFUL";
+  let text = document.getElementById('thumbText')?.value || document.getElementById('topicInput').value || "Funny school life";
   ctx.fillStyle = '#111'; ctx.fillRect(0,0,1280,720);
   const drawText = () => {
     ctx.fillStyle='rgba(0,0,0,0.45)'; ctx.fillRect(0,0,1280,720);
@@ -132,7 +129,7 @@ function makeThumbnail(){
     words.forEach(w=>{ if((line+' '+w).length>18){ lines.push(line); line=w; } else line+=' '+w; }); lines.push(line);
     lines.forEach((l,i)=> ctx.fillText(l, 640, 300 + i*95));
     ctx.fillStyle = 'white'; ctx.font = 'bold 36px Arial';
-    ctx.fillText('BAVE CECIL GOSPEL', 640, 620);
+    ctx.fillText('WorksByCecil', 640, 620);
     let img = document.getElementById('thumbPreview');
     img.src = canvas.toDataURL('image/png'); img.style.display = 'block';
     let dl = document.getElementById('thumbDownload');
@@ -149,7 +146,7 @@ async function exportFastVideo(){ return textToVideo(); }
 
 async function textToVideo(){
   let status = document.getElementById('ttvStatus') || document.getElementById('status');
-  let text = document.getElementById('scriptOutput').value || document.getElementById('textToVideoInput').value || "God is faithful";  let topic = document.getElementById('topicInput').value || "God Is Faithful";
+  let text = document.getElementById('scriptOutput').value || document.getElementById('textToVideoInput').value || "Funny school life";  let topic = document.getElementById('topicInput').value || "Funny school life";
 
   if(images.length === 0 && !videoFile){
     alert("Upload at least 2-3 images first!"); 
@@ -223,7 +220,7 @@ async function textToVideo(){
 
   // REAL 1 - FIXED: Outside if(audioFile)
   if(useRealVoice && audioCtx && audioDest){
-    let txt = document.getElementById('scriptOutput').value || document.getElementById('textToVideoInput').value || "God is faithful";
+    let txt = document.getElementById('scriptOutput').value || document.getElementById('textToVideoInput').value || "Funny school life";
     realVoiceAudio = await playRealVoiceIntoVideo(txt, audioCtx, audioDest);
     window._bgAudioRef = realVoiceAudio;
   }
@@ -249,7 +246,7 @@ async function textToVideo(){
     if(bgAudio) bgAudio.pause();
         if(audioCtx) audioCtx.close();
     window.speechSynthesis.cancel();
-    document.getElementById('captionBox').innerText = "BAVE CECIL GOSPEL";
+    document.getElementById('captionBox').innerText = "WorksByCecil";
   };
 
   recorder.start();
@@ -275,7 +272,7 @@ async function textToVideo(){
       ctx.fillText("BAVE", 360, 550);
       ctx.fillText("CECIL", 360, 650);
       ctx.fillStyle = 'white'; ctx.font = 'bold 28px Arial';
-      ctx.fillText("GOSPEL • KENYA • FAITH", 360, 720);
+      ctx.fillText("WorksByCecil", 360, 720);
       ctx.fillStyle = '#FFD700'; ctx.font = 'bold 24px Arial';
       ctx.fillText(topic.toUpperCase().slice(0,30), 360, 780);
       document.getElementById('captionBox').innerText = "BAVE CECIL";
@@ -293,7 +290,7 @@ async function textToVideo(){
       ctx.fillStyle = 'white'; ctx.font = 'bold 40px Arial';
       ctx.fillText("BAVE CECIL", 360, 530);
       ctx.fillStyle = '#FFD700'; ctx.font = 'bold 32px Arial';
-      ctx.fillText("SHARE • COMMENT AMEN 🙏", 360, 620);
+      ctx.fillText("WorksByCecil", 360, 620);
       ctx.fillText("🔥 ❤️ 🙏", 360, 700);
       ctx.fillStyle = 'white'; ctx.font = 'bold 22px Arial';
       ctx.fillText(topic.slice(0,30), 360, 800);
@@ -476,12 +473,12 @@ async function textToVideo(){
     if(watermarkOn){
       ctx.fillStyle='rgba(0,0,0,0.6)'; ctx.fillRect(470, 1195, 230, 50);
       ctx.fillStyle='#FFD700'; ctx.font='bold 20px Arial'; ctx.textAlign='center';
-      ctx.fillText("© BAVE CECIL", 585, 1228);
+      ctx.fillText("WorksByCecil", 585, 1228);
       ctx.fillStyle='#FFD700'; ctx.font='bold 18px Arial';
-      ctx.fillText("BAVE CECIL • FOLLOW", 200, 1228);
+      ctx.fillText("WorksByCecil • FOLLOW", 200, 1228);
     } else {
       ctx.font='bold 22px Arial'; ctx.fillStyle='#FFD700';
-      ctx.fillText("BAVE CECIL • FOLLOW", 360, 1220);
+      ctx.fillText("WorksByCecil • FOLLOW", 360, 1220);
     }
 
         if(elapsed < totalWithIntro / speed) requestAnimationFrame(draw);
@@ -493,12 +490,12 @@ async function textToVideo(){
 // --- POST CENTER ---
 function copyForPosting(){
   let title = document.getElementById('postTitle')?.value || document.getElementById('topicInput').value;
-  let desc = document.getElementById('postDesc')?.value || "#gospel #kenya #bavececil";
+  let desc = document.getElementById('postDesc')?.value || "#bavececil #kenya #viral";
   navigator.clipboard.writeText(title + "\n\n" + desc).then(()=> alert("Copied! Paste in TikTok / YouTube"));
 }
 function postToTikTok(){ copyForPosting(); window.open("https://www.tiktok.com/upload","_blank"); }
 function postToYouTube(){ copyForPosting(); window.open("https://www.youtube.com/upload","_blank"); }
-function postToWhatsApp(){ let t = document.getElementById('postTitle')?.value || "God Is Faithful"; window.open("https://wa.me/?text="+encodeURIComponent(t+" - Bave Cecil"),"_blank"); }
+function postToWhatsApp(){ let t = document.getElementById('postTitle')?.value || "Funny school life"; window.open("https://wa.me/?text="+encodeURIComponent(t+" - WorksByCecil"),"_blank"); }
 
 // Wire export button if it exists (your old index.html has no onclick)
 let eb = document.getElementById('exportBtn');
@@ -508,13 +505,13 @@ if(eb) eb.onclick = exportFastVideo;
 
 // --- E: VIRAL HOOKS ---
 function generateHooks(){
-  let topic = document.getElementById('topicInput').value || "God Is Faithful";
+  let topic = document.getElementById('topicInput').value || "Funny school life";
   let hooks = [
     `1. STOP SCROLLING! If you need ${topic}, this is for you...`,
-    `2. I cried when I realized ${topic}... Watch till end 🙏`,
+    `2. Watch till end - ${topic} will surprise you`,
     `3. Nobody told you this about ${topic}...`,
     `4. If you're struggling today, ${topic} will change you`,
-    `5. Type AMEN if you believe ${topic} 🔥 Share to bless someone`
+    `5. Share this if ${topic} is real for you 🔥`
   ];
   let box = document.getElementById('hooksBox');
   box.style.display = 'block';
@@ -528,7 +525,12 @@ function copyHooks(){
 // --- F: TRENDING HASHTAGS ---
 function getTrendingTags(){
   let style = document.getElementById('styleSelect').value;
-  let base = "#gospel #kenya #bavececil #jesus #faith #fyp #viral #christian #godisgood";
+  let base = "#bavececil #kenya #viral #fyp #creator";
+  if(style==='comedy') base += " #comedy #funny #lol";
+  if(style==='motivation') base += " #motivation #hustle #mindset";
+  if(style==='love') base += " #love #story #relationship";
+  if(style==='education') base += " #education #learn #news";
+  if(style==='gospel') base += " #gospel #jesus #faith #christian";
   if(style==='praise') base += " #praise #worship #hallelujah #celebration";
   if(style==='prayer') base += " #prayer #pray #amen #godanswers";
   if(style==='testimony') base += " #testimony #miracle #godisfaithful #story";
@@ -593,16 +595,16 @@ function loadDraft(){
 
 // --- K: VIRAL PACK ---
 function viralPack(){
-  let topic = document.getElementById('topicInput').value || "God Is Faithful";
+  
+  let topic = document.getElementById('topicInput').value || "Funny school life";
   let script = document.getElementById('scriptOutput').value || "";
-  let hooks = `HOOKS:\n1. STOP SCROLLING! ${topic} is for you...\n2. Type AMEN if you believe ${topic}\n3. Watch till end - ${topic} will bless you`;
-  let tags = getTrendingTags ? getTrendingTags() : "#gospel #kenya #bavececil #jesus #faith #fyp";
-  let pack = `TITLE: ${topic} 🙏 | Bave Cecil\n\n${hooks}\n\nSCRIPT:\n${script}\n\nHASHTAGS:\n${tags}\n\nFOLLOW @bavececil`;
-  navigator.clipboard.writeText(pack).then(()=>{
+  let hooks = `HOOKS:\n1. STOP SCROLLING! ${topic} is for you...\n2. Watch till end - ${topic} will surprise you\n3. Share if you agree`;
+let tags = getTrendingTags ? getTrendingTags() : "#bavececil #kenya #viral #fyp";
+let pack = `TITLE: ${topic} | WorksByCecil\n\n${hooks}\n\nSCRIPT:\n${script}\n\nHASHTAGS:\n${tags}\n\nFOLLOW @WorksByCecil`;  navigator.clipboard.writeText(pack).then(()=>{
     alert("VIRAL PACK COPIED! Paste in TikTok / YouTube / Notes");
   });
   // Also auto-fill post boxes
-  if(document.getElementById('postTitle')) document.getElementById('postTitle').value = topic + " 🙏 | Bave Cecil";
+  if(document.getElementById('postTitle')) document.getElementById('postTitle').value = topic + " | WorksByCecil";
   if(document.getElementById('postDesc')) document.getElementById('postDesc').value = hooks + "\n\n" + tags;
 }
 
@@ -631,7 +633,7 @@ function getCanvasFilter(){
 // ===== PROMPT TO VIDEO - AUTO GENERATE EVERYTHING =====
 async function autoGenerateFromPrompt(){
   let prompt = document.getElementById('promptInput')?.value || document.getElementById('topicInput')?.value;
-  if(!prompt || prompt.trim()===""){ alert("Write a prompt first! Ex: God is faithful"); return; }
+  if(!prompt || prompt.trim()===""){ alert("Write a prompt first! Ex: Funny school life"); return; }
   let autoStatus = document.getElementById('autoStatus');
   let setAuto = (t)=>{ if(autoStatus) autoStatus.innerText = t; document.getElementById('status').innerText = t; };
 
@@ -657,33 +659,56 @@ async function autoGenerateFromPrompt(){
   setAuto("✅ DONE! Video ready below. Download it 👇");
 }
 
-// Auto-fetch photos based on topic - uses free Picsum + Unsplash search
+// AI IMAGES - FREE Pollinations, no key - Generates real AI images from topic
 async function fetchAutoImages(topic){
   images = []; // clear old
-  let keywords = topic.toLowerCase().replace(/[^a-z ]/g,'').split(' ').filter(w=>w.length>3);
-  let seed = keywords[0] || "faith";
-  // 3 photos - different seeds so they are different
-  let urls = [
-    `https://picsum.photos/seed/${seed}1/720/1280`,
-    `https://picsum.photos/seed/${seed}2/720/1280`,
-    `https://picsum.photos/seed/${seed}3/720/1280`
+  let style = document.getElementById('styleSelect')?.value || 'general';
+  let baseTopic = (topic || "Funny school life").trim();
+
+  // 3 different AI prompts so images are different, not same
+  let prompts = [
+    `${baseTopic}, ${style} style, cinematic, vibrant, high quality, vertical video cover`,
+    `${baseTopic}, close-up, emotional, dramatic lighting, ${style} video scene`,
+    `${baseTopic}, wide scene, storytelling, colorful, ${style} creator video`
   ];
-  for(let url of urls){
+
+  for(let i=0; i<prompts.length; i++){
+    let prompt = encodeURIComponent(prompts[i]);
+    // Pollinations - free, no key. seed = random so each time is different
+    let url = `https://image.pollinations.ai/prompt/${prompt}?width=720&height=1280&seed=${Date.now() + i}&nologo=true`;
     try{
       let res = await fetch(url);
       let blob = await res.blob();
-      let file = new File([blob], seed + ".jpg", {type:'image/jpeg'});
+      let file = new File([blob], `ai-image-${i+1}.jpg`, {type:'image/jpeg'});
       images.push(file);
-    }catch(e){ console.log("Auto image failed", e); }
+    }catch(e){ console.log("AI image failed", e); }
   }
-  // Show previews
+
+  // Fallback - if Pollinations fails, use Picsum so video still works
+  if(images.length === 0){
+    let seed = baseTopic.toLowerCase().split(' ')[0] || "funny";
+    let urls = [
+      `https://picsum.photos/seed/${seed}1/720/1280`,
+      `https://picsum.photos/seed/${seed}2/720/1280`,
+      `https://picsum.photos/seed/${seed}3/720/1280`
+    ];
+    for(let url of urls){
+      try{
+        let res = await fetch(url);
+        let blob = await res.blob();
+        images.push(new File([blob], seed + ".jpg", {type:'image/jpeg'}));
+      }catch(e){}
+    }
+  }
+
+  // Show previews - same IDs, no change
   let prev = document.getElementById('imagePreview'); prev.innerHTML = '';
   images.forEach(f=>{
     let img = document.createElement('img');
     img.src = URL.createObjectURL(f); img.style.width='80px'; img.style.height='80px'; img.style.objectFit='cover'; img.style.borderRadius='8px';
     prev.appendChild(img);
   });
-  document.getElementById('status').innerText = images.length + " auto photos loaded ✅";
+  document.getElementById('status').innerText = images.length + " AI photos generated ✅";
 }
 // ===== CAPCUT 1-12 HELPERS =====
 function applyPreset(v){
@@ -694,6 +719,9 @@ function applyPreset(v){
   if(v==='prayer'){ set('transitionSelect','fade'); set('speedSelect','0.5'); set('filterSelect','blur'); chk('bgBlurOn',true); setTemplate('gospel'); }
   if(v==='testimony'){ set('layoutSelect','split'); chk('karaokeOn',true); set('transitionSelect','fade'); }
   if(v==='viral'){ set('transitionSelect','glitch'); chk('shakeOn',true); set('speedSelect','1.5'); chk('stickerOn',true); }
+  if(v==='comedy'){ set('transitionSelect','slide'); set('speedSelect','1.5'); set('filterSelect','bright'); chk('stickerOn',true); }
+if(v==='motivation'){ set('transitionSelect','zoom'); set('speedSelect','1'); set('filterSelect','bright'); chk('highlightOn',true); }
+if(v==='general'){ set('transitionSelect','fade'); set('speedSelect','1'); set('filterSelect','none'); }
   if(v==='worship'){ set('filterSelect','vintage'); set('speedSelect','0.5'); set('transitionSelect','zoom'); }
   document.getElementById('status').innerText = "Preset applied: " + v;
 }
