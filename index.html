@@ -60,11 +60,11 @@
         <b>🤖 PROMPT TO VIDEO - NEW</b><br>
         <span style="font-size:12px;">Just write what you want, click 1 button.</span>
       </div>
-      <input type="text" id="promptInput" placeholder="Ex: God is faithful when I feel alone, make a 30 sec gospel video" style="border:2px solid #FFD700;">
+      <input type="text" id="promptInput" placeholder="Ex: Make a 30 sec funny video about school life" style="border:2px solid #FFD700;">
       <button class="btn btn-gold" onclick="autoGenerateFromPrompt()" style="font-size:16px;">🤖 GENERATE VIDEO FROM PROMPT</button>
       <p id="autoStatus" style="color:#FFD700; font-size:13px;">Type a prompt above 👆</p>
       <h3>🎬 PHASE 4 PRO: TEXT TO VIDEO (FAST)</h3>
-      <textarea id="textToVideoInput" rows="4">God is faithful. He never leaves us. His grace is enough. Share this to bless someone.</textarea>
+      <textarea id="textToVideoInput" rows="4">Write any script here. Funny, motivation, love, news, gospel - anything you want.</textarea>
       <label style="font-size:13px;color:#aaa;">Voice:</label>
       <select id="ttvVoice">
         <option value="Brian">Brian - Male (Deep)</option>
@@ -86,13 +86,18 @@
 
     <div class="box">
       <h3>1️⃣ TOPIC + AI SCRIPT</h3>
-      <input type="text" id="topicInput" placeholder="Ex: God Is Faithful" value="God Is Faithful">
-      <select id="styleSelect">
-        <option value="gospel">Gospel / Worship</option>
-        <option value="praise">Praise / Celebration</option>
-        <option value="testimony">Testimony / Story</option>
-        <option value="prayer">Prayer</option>
-      </select>
+      <input type="text" id="topicInput" placeholder="Ex: Funny school life" value="">
+<select id="styleSelect">
+  <option value="general">General / Any Video</option>
+  <option value="comedy">Comedy / Funny</option>
+  <option value="motivation">Motivation / Hustle</option>
+  <option value="love">Love / Story</option>
+  <option value="education">Education / News</option>
+  <option value="gospel">Gospel / Worship</option>
+  <option value="praise">Praise / Celebration</option>
+  <option value="testimony">Testimony / Story</option>
+  <option value="prayer">Prayer</option>
+</select>
       <button class="btn btn-gold" onclick="autoCreateAll()">✨ AUTO CREATE EVERYTHING</button>
       <p>This one button does Script + Voice</p>
       <textarea id="scriptOutput" rows="7" placeholder="Your AI script will appear here..."></textarea>
@@ -123,10 +128,9 @@
       </div>
       <p>Template:</p>
       <div class="row">
-        <button onclick="setTemplate('gospel')">🟡 Gold</button>
-        <button onclick="setTemplate('praise')">🔴 Red</button>
-        <button onclick="setTemplate('lyrics')">⚪ White</button>
-      </div>
+       <button onclick="setTemplate('gospel')">🟡 Gold</button>
+<button onclick="setTemplate('praise')">🔴 Red</button>
+<button onclick="setTemplate('lyrics')">⚪ White</button>      </div>
       <br>
       Video Length Per Image (seconds): <input type="number" id="slideDuration" value="4">
       <p>Auto Captions:</p>
@@ -150,7 +154,7 @@
       <p>Sticker:</p>
       <select id="stickerSelect">
         <option value="follow">🔔 FOLLOW Button</option>
-        <option value="amen">🙏 AMEN</option>
+        <option value="lol">😂 LOL</option>
         <option value="fire">🔥 FIRE</option>
         <option value="heart">❤️ HEART</option>
       </select>
@@ -165,7 +169,7 @@
       <a id="downloadLink">Download Video</a>
       <hr style="border:1px solid #333; margin:15px 0;">
       <p>Thumbnail Text:</p>
-      <input id="thumbText" placeholder="Thumbnail Text: GOD IS FAITHFUL 🙏" value="GOD IS FAITHFUL 🙏">
+      <input id="thumbText" placeholder="Thumbnail Text: WorksByCecil" value="">
       <button class="btn btn-dark" onclick="makeThumbnail()">🖼️ Make Thumbnail</button>
       <canvas id="thumbCanvas" width="1280" height="720" style="display:none"></canvas>
       <img id="thumbPreview" style="width:100%; display:none; border-radius:12px; margin-top:10px;">
@@ -245,14 +249,16 @@ Music Volume: <input type="range" id="musicVolume" min="0" max="100" value="20" 
         <option value="pip">Picture-in-Picture</option>
       </select>
       <p>10. Template Preset (One Click):</p>
-      <select id="presetSelect" onchange="applyPreset(this.value)">
-        <option value="none">None - My Settings</option>
-        <option value="praise">🔴 Praise - Fast + Shake + Red</option>
-        <option value="prayer">🙏 Prayer - Slow + Blur + Soft</option>
-        <option value="testimony">📖 Testimony - Split + Karaoke</option>
-        <option value="viral">🔥 Viral - Glitch + Shake + Big Text</option>
-        <option value="worship">✨ Worship - Vintage + Slow Zoom</option>
-      </select>
+       <select id="presetSelect" onchange="applyPreset(this.value)">
+  <option value="none">None - My Settings</option>
+  <option value="viral">🔥 Viral - Glitch + Shake + Big Text</option>
+  <option value="comedy">😂 Comedy - Fast + Pop + Bright</option>
+  <option value="motivation">💪 Motivation - Slow Zoom + Bold Text</option>
+  <option value="praise">🔴 Praise - Fast + Shake + Red</option>
+  <option value="prayer">🙏 Prayer - Slow + Blur + Soft</option>
+  <option value="testimony">📖 Testimony - Split + Karaoke</option>
+  <option value="worship">✨ Worship - Vintage + Slow Zoom</option>
+</select>
     </div>
   </div>
 
@@ -262,7 +268,7 @@ Music Volume: <input type="range" id="musicVolume" min="0" max="100" value="20" 
       <div class="phone-preview">
         <canvas id="studioCanvas" width="720" height="1280"></canvas>
         <video id="preview" controls style="display:none;"></video>
-        <div id="captionBox">BAVE CECIL GOSPEL</div>
+        <div id="captionBox">WorksByCecil</div>
       </div>
       <p style="text-align:center;">Your video will show in phone shape</p>
     </div>
@@ -270,9 +276,8 @@ Music Volume: <input type="range" id="musicVolume" min="0" max="100" value="20" 
     <div class="box gold">
       <h3>🚀 AUTO POST CENTER</h3>
       <p id="postStatus">Your video ready? Type title & post.</p>
-      <input id="postTitle" placeholder="Video Title: God Is Faithful 🙏">
-      <input id="postDesc" placeholder="Description + Hashtags: #gospel #kenya #bavececil">
-      <button class="btn btn-dark" onclick="postToTikTok()">🎵 POST TO TIKTOK</button>
+      <input id="postTitle" placeholder="Video Title: Your Video Title">
+<input id="postDesc" placeholder="Description + Hashtags: #bavececil #kenya #viral">      <button class="btn btn-dark" onclick="postToTikTok()">🎵 POST TO TIKTOK</button>
       <button class="btn btn-red" onclick="postToYouTube()">▶️ POST TO YOUTUBE SHORTS</button>
       <button class="btn btn-green" onclick="postToWhatsApp()">💬 SEND TO WHATSAPP STATUS</button>
       <button class="btn btn-blue" onclick="copyForPosting()">📋 COPY TITLE + HASHTAGS</button>
