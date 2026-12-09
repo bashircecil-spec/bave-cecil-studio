@@ -43,6 +43,10 @@
   @keyframes pulse{ 0%{opacity:1} 50%{opacity:0.5} 100%{opacity:1} }
     .sticker-pulse{ animation: pulse 0.8s infinite; }
   @keyframes popIn{ 0%{transform:scale(0.5);opacity:0} 100%{transform:scale(1);opacity:1} }
+  .tab-btn{ background:#222; color:white; border:1px solid #333; padding:10px 14px; border-radius:20px; font-weight:bold; cursor:pointer; white-space:nowrap; }
+.tab-btn.active{ background:#FFD700; color:black; border-color:#FFD700; }
+.tab-section{ display:none; }
+.tab-section.active{ display:block; }
 </style>
 </head>
 <body>
@@ -52,10 +56,22 @@
   <button onclick="window.location.reload()">🔄 Refresh</button>
 </div>
 
+<div style="position:sticky; top:58px; z-index:98; background:#111; padding:10px; display:flex; gap:6px; overflow-x:auto; border-bottom:1px solid #222;">
+  <button class="tab-btn active" onclick="showTab('sec-prompt',this)">🤖 PROMPT</button>
+  <button class="tab-btn" onclick="showTab('sec-script',this)">✍️ SCRIPT</button>
+  <button class="tab-btn" onclick="showTab('sec-images',this)">🖼️ IMAGES</button>
+  <button class="tab-btn" onclick="showTab('sec-settings',this)">⚙️ SETTINGS</button>
+  <button class="tab-btn" onclick="showTab('sec-export',this)">🎬 EXPORT</button>
+  <button class="tab-btn" onclick="showTab('sec-pro',this)">✨ PRO</button>
+  <button class="tab-btn" onclick="showTab('sec-capcut',this)">🎬 CAPCUT</button>
+</div>
+
+
+
 <div class="studio">
   <div class="left">
 
-    <div class="box gold">
+    <div class="box gold tab-section active" id="sec-prompt">
             <div style="background:#FFD700; color:black; padding:12px; border-radius:12px; margin-bottom:10px;">
         <b>🤖 PROMPT TO VIDEO - NEW</b><br>
         <span style="font-size:12px;">Just write what you want, click 1 button.</span>
@@ -84,7 +100,7 @@
       <a id="ttvDownload">Download Video</a>
     </div>
 
-    <div class="box">
+    <div class="box tab-section" id="sec-script">
       <h3>1️⃣ TOPIC + AI SCRIPT</h3>
       <input type="text" id="topicInput" placeholder="Ex: Funny school life" value="">
 <select id="styleSelect">
@@ -108,7 +124,7 @@
       </div>
     </div>
 
-    <div class="box">
+    <div class="box tab-section" id="sec-images">
       <h3>3️⃣ IMAGES / VIDEOS (For Auto Edit)</h3>
       <p>Upload 3-5 photos. Studio will turn them into slideshow video.</p>
       <input type="file" id="imagesInput" accept="image/*" multiple>
@@ -119,7 +135,7 @@
       <input type="file" id="videoInput" accept="video/*">
     </div>
 
-    <div class="box">
+    <div class="box tab-section" id="sec-settings">
       <h3>4️⃣ SETTINGS</h3>
       <p>Format:</p>
       <div class="row">
@@ -160,7 +176,7 @@
       </select>
     </div>
 
-    <div class="box">
+    <div class="box tab-section" id="sec-export">
       <h3>5️⃣ EXPORT & THUMBNAIL</h3>
       <!-- FIXED: Added onclick, removed FFmpeg dependency -->
       <button id="exportBtn" class="btn btn-gold" onclick="exportFastVideo()">🎬 EXPORT VIDEO - FAST (No FFmpeg)</button>
@@ -176,7 +192,7 @@
       <a id="thumbDownload">Download Thumbnail</a>
     </div>
 
-    <div class="box">
+    <div class="box tab-section" id="sec-pro">
   
 <hr style="border:1px solid #333; margin:12px 0;">
 <h3>✨ PRO FEATURES</h3>
@@ -200,7 +216,7 @@ Music Volume: <input type="range" id="musicVolume" min="0" max="100" value="20" 
 <button class="btn btn-dark" onclick="generateHooks()">🔥 GENERATE VIRAL HOOKS</button>
 <div id="hooksBox" style="background:#222; padding:10px; border-radius:10px; font-size:13px; margin-top:8px; display:none;"></div>
  </div>
-     <div class="box gold">
+     <div class="box gold tab-section" id="sec-capcut">
       <h3>🎬 CAPCUT PRO - NEW</h3>
       <label style="font-size:13px;"><input type="checkbox" id="audioInVideoOn" checked style="width:auto;"> Audio Inside Video (Voice + Music in file)</label><br>
       <label style="font-size:13px;"><input type="checkbox" id="beatSyncOn" checked style="width:auto;"> Beat Sync - Photo changes on beat</label><br>
@@ -263,7 +279,7 @@ Music Volume: <input type="range" id="musicVolume" min="0" max="100" value="20" 
   </div>
 
   <div class="right">
-    <div class="box">
+    <div class="box" id="sec-preview">
       <h3>👀 PREVIEW - Like CapCut</h3>
       <div class="phone-preview">
         <canvas id="studioCanvas" width="720" height="1280"></canvas>
@@ -273,7 +289,7 @@ Music Volume: <input type="range" id="musicVolume" min="0" max="100" value="20" 
       <p style="text-align:center;">Your video will show in phone shape</p>
     </div>
 
-    <div class="box gold">
+    <div class="box gold" id="sec-post">
       <h3>🚀 AUTO POST CENTER</h3>
       <p id="postStatus">Your video ready? Type title & post.</p>
       <input id="postTitle" placeholder="Video Title: Your Video Title">
@@ -289,5 +305,14 @@ Music Volume: <input type="range" id="musicVolume" min="0" max="100" value="20" 
 <!-- FIXED: REMOVED FFmpeg script - this was causing forever loading -->
 <!-- OLD LINE DELETED: <script src="https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg..."> -->
 <script src="app.js"></script>
+<script>
+function showTab(id, btn){
+  document.querySelectorAll('.tab-section').forEach(el => el.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+</script>
 </body>
 </html>
